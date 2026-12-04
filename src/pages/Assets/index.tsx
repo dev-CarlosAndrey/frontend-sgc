@@ -27,18 +27,14 @@ import { useState, useRef } from 'react';
 import { useServerPagination } from '../../hooks/useServerPagination';
 import { TablePagination } from '../../components/TablePagination';
 import { api } from '../../services/api';
+import { resolveUploadUrl } from '../../config/env';
 import { useAuth } from '../../hooks/useAuth';
 import { AssetModal } from './components/AssetModal';
 import { AssetDetailsModal } from './components/AssetDetailsModal';
 import { alertApiError } from '../../utils/apiError';
 import { useSelectOptions } from '../../hooks/useSelectOptions';
 
-const API_ORIGIN = 'http://localhost:8080';
-const resolveAssetUrl = (url?: string | null) => {
-  if (!url) return undefined;
-  if (/^https?:\/\//i.test(url)) return url;
-  return `${API_ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`;
-};
+const resolveAssetUrl = resolveUploadUrl;
 
 interface SectorInfo {
   id: number;

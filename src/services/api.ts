@@ -1,9 +1,10 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../config/env';
 
 // Sem Content-Type fixo: o axios define sozinho (JSON para objetos, multipart para FormData).
 // Fixar 'application/json' aqui fazia os uploads (FormData) serem convertidos em JSON.
 export const api = axios.create({
-  baseURL: 'http://localhost:8080/api/v1',
+  baseURL: API_BASE_URL,
 });
 
 export const SESSION_EXPIRED_EVENT = 'sgc:session-expired';

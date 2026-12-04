@@ -4,7 +4,7 @@ Este arquivo fornece orientações para o Claude Code (claude.ai/code) ao trabal
 
 ## Projeto
 
-SGC (Sistema de Gestão e Controle) — uma SPA em React + TypeScript para gestão de patrimônio, estrutura física, funcionários, materiais, produtos, ordens de serviço e movimentações de estoque. Consome um backend Java separado em `http://localhost:8080/api/v1`.
+SGC (Sistema de Gestão e Controle) — uma SPA em React + TypeScript para gestão de patrimônio, estrutura física, funcionários, materiais, produtos, ordens de serviço e movimentações de estoque. Consome um backend Java separado em `<VITE_API_URL>/api/v1` (padrão `http://localhost:8080`, ver `src/config/env.ts` e `.env.example`).
 
 ## Comandos
 
@@ -22,10 +22,11 @@ Não há test runner configurado neste projeto.
 **Stack:** React 19 + Vite + TypeScript, Mantine v9 (biblioteca de UI) + Tabler icons, react-router-dom v7, axios, ApexCharts para gráficos. Sem biblioteca de estado global — a autenticação é o único estado transversal, mantido em React Context.
 
 **Fluxo de autenticação:**
-- `src/services/api.ts` — instância única do axios (`api`), com `baseURL` fixo em `http://localhost:8080/api/v1`. Um interceptor de request anexa `Authorization: Bearer <token>` lido de `localStorage["@SGC:token"]`. Todo fetch de dados nas páginas usa essa instância diretamente (não há camada de repository/query).
+- `src/services/api.ts` — instância única do axios (`api`), com `baseURL` vindo de `API_BASE_URL` (`src/config/env.ts`, lido de `VITE_API_URL`; não fixe endereços do backend no código, use `API_ORIGIN`/`resolveUploadUrl` para arquivos em `/uploads`). Um interceptor de request anexa `Authorization: Bearer <token>` lido de `localStorage["@SGC:token"]`. Todo fetch de dados nas páginas usa essa instância diretamente (não há camada de repository/query).
 - `src/context/AuthContext.tsx` — `AuthProvider` mantém `user` (persistido em `localStorage["@SGC:user"]`), chama `POST /auth/login`, expõe `signed`/`user`/`login`/`logout`/`loading`.
 - `src/hooks/useAuth.ts` — wrapper simples de `useContext` sobre `AuthContext`.
 - `src/routes/ProtectedRoute.tsx` — redireciona para `/` (login) quando `!signed`.
+- `src/routes/AdminRoute.tsx` — rota de layout que manda quem não é `ADMIN` para `/service-orders`; envolve dashboard, funcionários, relatórios, usuários e auditoria. Tela nova só de admin entra dentro dela.
 - `src/types/auth.ts` — tipos de autenticação compartilhados (`User.role` é `"ADMIN" | "TECHNICIAN" | "USER"`).
 
 **Rotas (`src/routes/index.tsx`):** `/` é a tela pública de login. Todas as demais rotas ficam aninhadas sob um único elemento `ProtectedRoute` + `AppLayout`, de forma que as páginas autenticadas renderizam dentro do `<Outlet />` do `AppLayout`. Caminhos desconhecidos redirecionam para `/`. Ao adicionar uma nova tela: crie a página em `src/pages/<Name>/index.tsx`, exporte um componente `<Name>Screen`, importe e registre em `AppRoutes`, e adicione um item de navegação no `AppLayout` caso deva ser acessível pela sidebar.
@@ -41,4 +42,4 @@ Não há test runner configurado neste projeto.
 
 **Convenção de idioma:** Textos de UI e comentários estão em português; nomes de componentes/variáveis/tipos e caminhos de arquivo estão em inglês (explicitado em `src/routes/index.tsx`: "Padrão: Código em Inglês").
 
-**Diretórios vazios/scaffolded:** `src/config/` existe mas está vazio atualmente.
+**Configuração:** `src/config/env.ts` concentra as variáveis de ambiente (`VITE_API_URL`).

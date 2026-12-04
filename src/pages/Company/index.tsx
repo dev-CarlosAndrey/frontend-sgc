@@ -26,19 +26,14 @@ import {
 } from "@tabler/icons-react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { api } from "../../services/api";
+import { resolveUploadUrl } from "../../config/env";
 import { useAuth } from "../../hooks/useAuth";
 import { CompanyModal } from "./components/CompanyModal";
 import styles from "./Company.module.css";
 import { alertApiError } from '../../utils/apiError';
 
-// URL base do backend (sem o prefixo /api/v1) usada para resolver caminhos relativos de arquivos estáticos (ex.: logos)
-const API_ORIGIN = "http://localhost:8080";
-
-const resolveAssetUrl = (url?: string) => {
-  if (!url) return undefined;
-  if (/^https?:\/\//i.test(url)) return url;
-  return `${API_ORIGIN}${url.startsWith("/") ? "" : "/"}${url}`;
-};
+// Caminhos relativos de arquivos (ex.: logo) são resolvidos contra o backend configurado em VITE_API_URL.
+const resolveAssetUrl = resolveUploadUrl;
 
 const LOGO_MAX_SIZE_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_LOGO_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];

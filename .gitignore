@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variáveis de ambiente locais (o modelo versionado é o .env.example)
+.env
+.env.local
+.env.*.local
