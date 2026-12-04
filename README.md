@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# SGC — Painel administrativo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Painel web do Sistema de Gestão e Controle (SGC): patrimônio, estrutura física, funcionários, catálogo, ordens de serviço, movimentações, relatórios, usuários e auditoria. Consome a API REST do backend ([backend-sgc](https://github.com/dev-CarlosAndrey/backend-sgc)).
 
-Currently, two official plugins are available:
+Feito com React 19, TypeScript, Vite, Mantine e ApexCharts.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como rodar
 
-## React Compiler
+Requisitos: Node.js 20 ou superior e o backend em execução.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # ajuste o endereço do backend, se precisar
+npm run dev            # servidor de desenvolvimento (http://localhost:5173)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Outros comandos:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build     # verificação de tipos (tsc -b) e build de produção em dist/
+npm run preview   # serve o build de produção localmente
+npm run lint      # eslint
 ```
+
+## Configuração
+
+O endereço do backend vem da variável de ambiente `VITE_API_URL` (RNF20), lida em `src/config/env.ts`:
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8080` | Origem do backend, sem `/api/v1` e sem barra no final. As chamadas vão para `<VITE_API_URL>/api/v1`, e as fotos e logotipos, para `<VITE_API_URL>/uploads/...`. |
+
+O Vite grava o valor no momento do build. Para outro ambiente, defina a variável e gere o build de novo, por exemplo:
+
+```bash
+VITE_API_URL=https://sgc.exemplo.edu.br npm run build
+```
+
+O arquivo `.env` não é versionado; o modelo é o `.env.example`.
+
+## Perfis de acesso
+
+O menu e as rotas seguem o perfil do usuário logado. Painel de indicadores, funcionários, relatórios, usuários e auditoria são só do perfil ADMIN; quem não é administrador e abre um desses endereços volta para as ordens de serviço. O backend também recusa essas chamadas (403), então a proteção dos dados não depende do painel.

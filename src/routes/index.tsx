@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { LoginScreen } from "../pages/Login";
 import { DashboardScreen } from "../pages/Dashboard";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { AdminRoute } from "./AdminRoute";
 import { AppLayout } from "../components/Layout";
 
 // Importações das novas telas do SGC (Padrão: Código em Inglês)
@@ -36,11 +37,17 @@ export function AppRoutes() {
         }
       >
         {/* Todas as telas abaixo vão renderizar automaticamente dentro do <Outlet /> do seu AppLayout */}
-        <Route path="/dashboard" element={<DashboardScreen />} />
+        {/* Telas só do ADMIN: quem não é administrador volta para as ordens de serviço */}
+        <Route element={<AdminRoute />}>
+          <Route path="/dashboard" element={<DashboardScreen />} />
+          <Route path="/employees" element={<EmployeesScreen />} />
+          <Route path="/reports" element={<ReportsScreen />} />
+          <Route path="/users" element={<UsersScreen />} />
+          <Route path="/audit-logs" element={<AuditLogsScreen />} />
+        </Route>
         <Route path="/company" element={<CompanyScreen />} />
         <Route path="/physical-structure" element={<PhysicalStructureScreen />} />
         <Route path="/sectors" element={<SectorsScreen />} />
-        <Route path="/employees" element={<EmployeesScreen />} />
         <Route path="/brands" element={<BrandsScreen />} />
         <Route path="/materials" element={<MaterialsScreen />} />
         <Route path="/assets" element={<AssetsScreen />} />
@@ -48,9 +55,6 @@ export function AppRoutes() {
         <Route path="/products" element={<ProductsScreen />} />
         <Route path="/service-orders" element={<ServiceOrdersScreen />} />
         <Route path="/movements" element={<MovementsScreen />} />
-        <Route path="/reports" element={<ReportsScreen />} />
-        <Route path="/users" element={<UsersScreen />} />
-        <Route path="/audit-logs" element={<AuditLogsScreen />} />
       </Route>
 
       {/* Rota de Fuga: Qualquer URL inválida joga para o Login */}
