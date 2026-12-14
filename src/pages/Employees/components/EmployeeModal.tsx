@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../../services/api';
 import { DateInputBR } from '../../../components/DateInputBR';
 import { showFormApiError } from '../../../utils/apiError';
+import { isValidPhone, maskPhone, toApiPhone } from '../../../utils/phone';
 
 interface CompanyOption {
   id: number;
@@ -72,6 +73,7 @@ export function EmployeeModal({
       cpf: (val) => (!val ? 'CPF é obrigatório' : null),
       registrationNumber: (val) => (!val ? 'Matrícula é obrigatória' : null),
       companyId: (val) => (!val ? 'Empresa é obrigatória' : null),
+      phone: (val) => (val && !isValidPhone(val) ? 'Telefone inválido: informe DDD + número' : null),
     },
   });
 
@@ -82,7 +84,7 @@ export function EmployeeModal({
         cpf: employeeToEdit.cpf || '',
         registrationNumber: employeeToEdit.registrationNumber || '',
         email: employeeToEdit.email || '',
-        phone: employeeToEdit.phone || '',
+        phone: maskPhone(employeeToEdit.phone),
         position: employeeToEdit.position || '',
         admissionDate: employeeToEdit.admissionDate || '',
         companyId: employeeToEdit.companyId ? String(employeeToEdit.companyId) : '',
@@ -102,7 +104,7 @@ export function EmployeeModal({
         cpf: values.cpf,
         registrationNumber: values.registrationNumber,
         email: values.email || null,
-        phone: values.phone || null,
+        phone: toApiPhone(values.phone),
         position: values.position || null,
         admissionDate: values.admissionDate || null,
         companyId: Number(values.companyId),
@@ -207,6 +209,7 @@ export function EmployeeModal({
               label="Telefone"
               placeholder="(00) 00000-0000"
               {...form.getInputProps('phone')}
+              onChange={(e) => form.setFieldValue('phone', maskPhone(e.currentTarget.value))}
             />
           </Group>
 

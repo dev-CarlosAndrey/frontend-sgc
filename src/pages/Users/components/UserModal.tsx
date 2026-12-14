@@ -12,6 +12,7 @@ import { useForm } from '@mantine/form';
 import { useEffect, useState } from 'react';
 import { api } from '../../../services/api';
 import { showFormApiError } from '../../../utils/apiError';
+import { isValidPhone, maskPhone, toApiPhone } from '../../../utils/phone';
 
 type Role = 'ADMIN' | 'TECHNICIAN' | 'USER';
 
@@ -53,6 +54,7 @@ export function UserModal({
         if (userToEdit) return null; // opcional na edição: vazio mantém a senha atual
         return val.length < 6 ? 'Senha deve ter no mínimo 6 caracteres' : null;
       },
+      phone: (val) => (val && !isValidPhone(val) ? 'Telefone inválido: informe DDD + número' : null),
       role: (val) => (!val ? 'Selecione o perfil de acesso' : null),
     },
   });
@@ -63,7 +65,7 @@ export function UserModal({
         name: userToEdit.name || '',
         email: userToEdit.email || '',
         password: '',
-        phone: userToEdit.phone || '',
+        phone: maskPhone(userToEdit.phone),
         role: userToEdit.role || 'USER',
       });
     } else {
@@ -79,7 +81,7 @@ export function UserModal({
         name: values.name,
         email: values.email,
         password: values.password || undefined,
-        phone: values.phone || null,
+        phone: toApiPhone(values.phone),
         role: values.role,
       };
 
@@ -133,7 +135,9 @@ export function UserModal({
           <TextInput
             label="Telefone"
             placeholder="(00) 00000-0000"
+            description="Usado nas notificações por WhatsApp"
             {...form.getInputProps('phone')}
+            onChange={(e) => form.setFieldValue('phone', maskPhone(e.currentTarget.value))}
           />
 
           <Select

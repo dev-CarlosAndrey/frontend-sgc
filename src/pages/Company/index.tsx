@@ -31,6 +31,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { CompanyModal } from "./components/CompanyModal";
 import styles from "./Company.module.css";
 import { alertApiError } from '../../utils/apiError';
+import { isValidPhone, maskPhone, toApiPhone } from '../../utils/phone';
 
 // Caminhos relativos de arquivos (ex.: logo) são resolvidos contra o backend configurado em VITE_API_URL.
 const resolveAssetUrl = resolveUploadUrl;
@@ -110,7 +111,7 @@ export function CompanyScreen() {
     setCompanyName(company.companyName);
     setCnpj(company.cnpj);
     setCorporateEmail(company.email);
-    setPhone(company.phone);
+    setPhone(maskPhone(company.phone));
     setIsUnitActive(company.active);
     setLogoUrl(company.logoUrl);
 
@@ -128,6 +129,10 @@ export function CompanyScreen() {
   // Salvar Alterações da Empresa Selecionada
   const handleSaveChanges = async () => {
     if (!currentCompanyId) return;
+    if (!isValidPhone(phone)) {
+      alert("Telefone inválido: informe DDD + número.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -135,7 +140,7 @@ export function CompanyScreen() {
         companyName,
         cnpj,
         email: corporateEmail,
-        phone,
+        phone: toApiPhone(phone),
         active: isUnitActive,
       });
 
@@ -319,7 +324,7 @@ export function CompanyScreen() {
                       label="TELEFONE"
                       placeholder="(00) 0000-0000"
                       value={phone}
-                      onChange={(e) => setPhone(e.currentTarget.value)}
+                      onChange={(e) => setPhone(maskPhone(e.currentTarget.value))}
                       disabled={!isAdmin}
                       radius="md"
                       styles={{

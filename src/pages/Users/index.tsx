@@ -26,6 +26,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { UserModal } from './components/UserModal';
 import { alertApiError } from '../../utils/apiError';
+import { formatPhone } from '../../utils/phone';
 
 type Role = 'ADMIN' | 'TECHNICIAN' | 'USER';
 
@@ -188,7 +189,7 @@ export function UsersScreen() {
                     {u.email}
                   </Table.Td>
                   <Table.Td c="gray.6" fw={500} style={{ fontSize: '14px' }}>
-                    {u.phone || '-'}
+                    {formatPhone(u.phone) || '-'}
                   </Table.Td>
                   <Table.Td>
                     <Badge variant="light" color={ROLE_COLORS[u.role]} radius="md" size="md" px="xs" style={{ textTransform: 'none', fontWeight: 600 }}>

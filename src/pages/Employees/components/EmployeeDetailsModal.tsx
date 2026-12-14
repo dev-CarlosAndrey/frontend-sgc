@@ -1,4 +1,5 @@
 import { Modal, Text, Group, Stack, Badge, Avatar, Divider, SimpleGrid } from '@mantine/core';
+import { formatPhone } from '../../../utils/phone';
 
 export interface EmployeeDetails {
   id: number;
@@ -75,7 +76,7 @@ export function EmployeeDetailsModal({ employee, onClose }: EmployeeDetailsModal
             <Field label="Matrícula" value={employee.registrationNumber} />
             <Field label="CPF" value={employee.cpf} />
             <Field label="E-mail" value={employee.email} />
-            <Field label="Telefone" value={employee.phone} />
+            <Field label="Telefone" value={formatPhone(employee.phone)} />
             <Field label="Empresa" value={employee.companyName} />
             <Field label="Setor" value={employee.sectorName} />
             <Field label="Data de Admissão" value={formatLocalDate(employee.admissionDate)} />

@@ -34,6 +34,7 @@ import { api } from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import { ServiceOrderModal } from './components/ServiceOrderModal';
 import { alertApiError } from '../../utils/apiError';
+import { formatPhone } from '../../utils/phone';
 
 type ServiceOrderStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CANCELLED';
 type ServiceOrderPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
@@ -441,7 +442,7 @@ export function ServiceOrdersScreen() {
                   <Text fw={700} size="md" mb="sm" mt="xs">Solicitante</Text>
                   <Group gap="xs" mt={4}><Text size="sm" c="dimmed" w={110}>Nome:</Text><Text size="sm" fw={500}>{selectedOrder.requester?.name}</Text></Group>
                   {selectedOrder.requester?.email?.startsWith('whatsapp+') ? (
-                    <Group gap="xs" mt={4}><Text size="sm" c="dimmed" w={110}>Telefone:</Text><Text size="sm" fw={500}>{selectedOrder.requester?.phone || selectedOrder.requester?.email}</Text></Group>
+                    <Group gap="xs" mt={4}><Text size="sm" c="dimmed" w={110}>Telefone:</Text><Text size="sm" fw={500}>{formatPhone(selectedOrder.requester?.phone) || selectedOrder.requester?.email}</Text></Group>
                   ) : (
                     <Group gap="xs" mt={4}><Text size="sm" c="dimmed" w={110}>Email:</Text><Text size="sm" fw={500}>{selectedOrder.requester?.email}</Text></Group>
                   )}

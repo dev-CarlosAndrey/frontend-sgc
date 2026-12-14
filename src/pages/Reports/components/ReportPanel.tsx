@@ -1,4 +1,4 @@
-import { Alert, Button, Center, Group, Loader, Paper, SimpleGrid, Stack, Table, Text } from '@mantine/core';
+import { Alert, Button, Center, Group, Loader, Modal, Paper, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import { IconDownload, IconFileTypePdf } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -77,6 +77,8 @@ export function ReportPanel<T>({ path, query, exportName, filters, validate, chi
   const [loading, setLoading] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  // URL local (blob:) do PDF aberto na pré-visualização; null = modal fechado
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const check = () => {
@@ -119,24 +121,37 @@ export function ReportPanel<T>({ path, query, exportName, filters, validate, chi
     }
   };
 
-  // O backend gera o PDF na hora e não guarda em lugar nenhum — cada clique baixa um arquivo novo.
-  const exportPdf = async () => {
+  const pdfName = exportName.replace(/\.csv$/, '.pdf');
+
+  // O backend gera o PDF na hora e não guarda em lugar nenhum. Primeiro abrimos uma pré-visualização;
+  // o download sai do mesmo arquivo já gerado, sem pedir outro ao backend.
+  const previewPdf = async () => {
     if (!check()) return;
     try {
       setDownloadingPdf(true);
       const res = await api.get(`${path}/export/pdf${query}`, { responseType: 'blob' });
-      const url = URL.createObjectURL(res.data);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = exportName.replace(/\.csv$/, '.pdf');
-      link.click();
-      URL.revokeObjectURL(url);
+      // Força o tipo para o navegador exibir o PDF no iframe em vez de oferecer download
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      setPdfUrl(URL.createObjectURL(blob));
     } catch (err) {
-      console.error('Erro ao exportar PDF:', err);
-      setError('Não foi possível baixar o arquivo PDF.');
+      console.error('Erro ao gerar PDF:', err);
+      setError('Não foi possível gerar o arquivo PDF.');
     } finally {
       setDownloadingPdf(false);
     }
+  };
+
+  const downloadPdf = () => {
+    if (!pdfUrl) return;
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = pdfName;
+    link.click();
+  };
+
+  const closePdf = () => {
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    setPdfUrl(null);
   };
 
   return (
@@ -159,11 +174,36 @@ export function ReportPanel<T>({ path, query, exportName, filters, validate, chi
           color="red"
           leftSection={<IconFileTypePdf size={16} />}
           loading={downloadingPdf}
-          onClick={exportPdf}
+          onClick={previewPdf}
         >
-          Exportar PDF
+          Visualizar PDF
         </Button>
       </Group>
+
+      <Modal
+        opened={pdfUrl !== null}
+        onClose={closePdf}
+        title={<Text fw={700}>Pré-visualização do relatório</Text>}
+        size="xl"
+        radius="md"
+        centered
+      >
+        <Stack gap="md">
+          {pdfUrl && (
+            <iframe
+              src={pdfUrl}
+              title="Pré-visualização do relatório em PDF"
+              style={{ width: '100%', height: '70vh', border: '1px solid #dee2e6', borderRadius: 8 }}
+            />
+          )}
+          <Group justify="flex-end">
+            <Button variant="default" radius="md" onClick={closePdf}>Fechar</Button>
+            <Button radius="md" color="red" leftSection={<IconDownload size={16} />} onClick={downloadPdf}>
+              Baixar PDF
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
 
       {error && (
         <Alert color="red" variant="light" radius="md" withCloseButton onClose={() => setError(null)}>
