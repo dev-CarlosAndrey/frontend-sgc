@@ -3,6 +3,7 @@ import { useForm } from '@mantine/form';
 import { useState } from 'react';
 import { api } from '../../../services/api';
 import { showFormApiError } from '../../../utils/apiError';
+import { isValidPhone, maskPhone, toApiPhone } from '../../../utils/phone';
 
 interface CompanyModalProps {
   opened: boolean;
@@ -24,7 +25,7 @@ export function CompanyModal({ opened, onClose, onSuccess }: CompanyModalProps) 
       companyName: (val) => (val.trim().length < 3 ? 'Razão social muito curta' : null),
       cnpj: (val) => (val.trim().length < 14 ? 'CNPJ inválido' : null),
       email: (val) => (/^\S+@\S+$/.test(val) ? null : 'E-mail inválido'),
-      phone: (val) => (val.trim().length < 8 ? 'Telefone inválido' : null),
+      phone: (val) => (!isValidPhone(val) ? 'Telefone inválido: informe DDD + número' : null),
     },
   });
 
@@ -33,6 +34,7 @@ export function CompanyModal({ opened, onClose, onSuccess }: CompanyModalProps) 
       setLoading(true);
       const response = await api.post('/companies', {
         ...values,
+        phone: toApiPhone(values.phone),
         active: true,
       });
 
@@ -89,6 +91,7 @@ export function CompanyModal({ opened, onClose, onSuccess }: CompanyModalProps) 
             placeholder="(88) 3691-0000"
             required
             {...form.getInputProps('phone')}
+            onChange={(e) => form.setFieldValue('phone', maskPhone(e.currentTarget.value))}
           />
 
           <Group justify="flex-end" mt="xl">
